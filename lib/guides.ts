@@ -1,6 +1,6 @@
 import { institutionPresets } from "@/lib/institutions";
 
-// The pages in the ☰ menu, in its order: the iPhone app's guides, in words
+// The guide pages listed in Settings, in order: the iPhone app's guides, in words
 // for a browser and the desktop app. Each must stay true to what this app
 // does, and the privacy page to what it sends and keeps.
 
@@ -17,7 +17,7 @@ export type GuidePart = { heading?: string; items: GuideItem[] };
 export type Guide = {
   slug: string;
   title: string;
-  // Guides proper come first in the menu; the other pages under a line.
+  // Guides proper come first; the others are listed under About.
   group: "guide" | "other";
   parts: GuidePart[];
 };
@@ -83,7 +83,7 @@ export const guides: Guide[] = [
         heading: "Appearance",
         items: [
           text(
-            "The sun or moon at the top switches between light and dark. There are six colour themes: in the menu under the gear button, or in the desktop app on a Mac, under Journal Stack > Settings in the menu bar.",
+            "The sun or moon at the top switches between light and dark. There are six colour themes: under the gear button, or in the desktop app on a Mac, under Journal Stack > Settings in the menu bar.",
           ),
         ],
       },

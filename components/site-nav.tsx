@@ -72,7 +72,7 @@ const iconByHref = {
   "/saved": SavedIcon,
 } as const;
 
-// The tab to mark as current; none on a page from the ☰ menu.
+// The tab to mark as current; none on a guide page.
 function getActiveHref(pathname: string) {
   if (pathname.startsWith("/guides")) {
     return null;

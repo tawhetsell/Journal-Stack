@@ -58,11 +58,11 @@ The saved view acts as a lightweight reading queue for articles you want to retu
 
 ### Guides
 
-The ☰ button in the header opens short guides (getting started, adding journals, reading and sorting, saving, opening full text) and the About, Privacy and Acknowledgements pages.
+Settings lists short guides (getting started, adding journals, reading and sorting, saving, opening full text) and the About, Privacy and Acknowledgements pages.
 
 ### Settings
 
-Appearance and your institution live under Settings:
+Your institution, appearance and the guides live under Settings:
 
 - **macOS app:** **Journal Stack ▸ Settings** in the menu bar.
 - **Browser and Windows app:** the gear button in the header.
@@ -180,7 +180,7 @@ The two versions differ in a few places:
 | | Windows | macOS |
 | --- | --- | --- |
 | What you install | An installer (`.msi` or setup `.exe`) | `Journal Stack.app`, dragged into Applications |
-| Settings (appearance, institution) | Gear button in the header | **Journal Stack ▸ Settings** in the menu bar |
+| Settings (institution, appearance, guides) | Gear button in the header | **Journal Stack ▸ Settings** in the menu bar |
 | Runs on | 64-bit Windows 10 or 11 | The kind of Mac it was built on (Apple Silicon or Intel) |
 | Data folder | `%APPDATA%\com.journalstack.app` | `~/Library/Application Support/com.journalstack.app` |
 

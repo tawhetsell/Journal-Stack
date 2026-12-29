@@ -40,7 +40,7 @@ function Item({ item }: { item: GuideItem }) {
   }
 }
 
-// A page from the ☰ menu: a guide, or About, Privacy or Acknowledgements.
+// A page listed in Settings: a guide, or About, Privacy or Acknowledgements.
 export default async function GuidePage({ params }: GuidePageProps) {
   const guide = findGuide((await params).slug);
 

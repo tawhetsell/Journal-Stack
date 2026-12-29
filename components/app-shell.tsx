@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
-import { GuideMenu } from "@/components/guide-menu";
 import { InstitutionProvider } from "@/components/institution";
 import { SettingsMenu } from "@/components/settings-menu";
 import { SiteNav } from "@/components/site-nav";
@@ -92,15 +91,16 @@ export async function AppShell({
                     ) : null}
                     {/* The round buttons stay together on one row */}
                     <div className="flex shrink-0 gap-3">
-                      <GuideMenu
-                        pages={guides.map(({ slug, title, group }) => ({
-                          slug,
-                          title,
-                          group,
-                        }))}
-                      />
                       <ThemeToggle />
-                      {hasNativeSettings ? null : <SettingsMenu />}
+                      {hasNativeSettings ? null : (
+                        <SettingsMenu
+                          pages={guides.map(({ slug, title, group }) => ({
+                            slug,
+                            title,
+                            group,
+                          }))}
+                        />
+                      )}
                     </div>
                   </div>
                   {actions ? (

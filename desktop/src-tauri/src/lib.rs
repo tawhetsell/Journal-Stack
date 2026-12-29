@@ -196,8 +196,22 @@ const THEMES: &[(&str, &str, bool)] = &[
 #[cfg(any(target_os = "macos", test))]
 const DEFAULT_THEME: &str = "modus-operandi-tinted";
 
-/// Journal Stack > Settings in the macOS menu bar: Appearance (the colour
-/// themes) and Institution (which opens the web app's chooser).
+/// The guide pages as (slug, menu label, is a guide proper). Must mirror
+/// `guides` in lib/guides.ts; a test below fails if the two drift apart.
+#[cfg(any(target_os = "macos", test))]
+const GUIDES: &[(&str, &str, bool)] = &[
+    ("getting-started", "Getting started", true),
+    ("adding-journals", "Adding journals", true),
+    ("reading-and-sorting", "Reading and sorting", true),
+    ("saving-articles", "Saving articles", true),
+    ("opening-full-text", "Opening full text", true),
+    ("about", "About", false),
+    ("privacy", "Privacy", false),
+    ("acknowledgements", "Acknowledgements", false),
+];
+
+/// Journal Stack > Settings in the macOS menu bar: Institution (which opens
+/// the web app's chooser), Appearance (the colour themes) and Guides.
 ///
 /// The chosen theme is kept in settings.json next to the database, so the menu
 /// can show a tick at launch and the choice never depends on the webview's own
@@ -207,7 +221,7 @@ const DEFAULT_THEME: &str = "modus-operandi-tinted";
 /// how the light/dark button in the page keeps the tick and the file current.
 #[cfg(target_os = "macos")]
 mod appearance {
-    use super::{log, DEFAULT_THEME, THEMES};
+    use super::{log, DEFAULT_THEME, GUIDES, THEMES};
     use std::path::{Path, PathBuf};
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Mutex;
@@ -218,6 +232,7 @@ mod appearance {
     use tauri::{AppHandle, Manager, Wry};
 
     const MENU_ID_PREFIX: &str = "theme:";
+    const GUIDE_ID_PREFIX: &str = "guide:";
     const INSTITUTION_MENU_ID: &str = "institution";
     pub const SCHEME: &str = "journalstack";
 
@@ -304,7 +319,7 @@ mod appearance {
         tauri::http::StatusCode::NO_CONTENT
     }
 
-    /// Add Settings > Appearance to the default menu, under the app's name.
+    /// Add Settings to the default menu, under the app's name.
     pub fn install(
         app: &AppHandle,
         settings_path: PathBuf,
@@ -330,8 +345,21 @@ mod appearance {
         // Opens the web app's institution chooser (components/institution.tsx).
         let institution =
             MenuItem::with_id(app, INSTITUTION_MENU_ID, "Institution…", true, None::<&str>)?;
+
+        // Each opens a page of the web app (app/guides/[slug]/page.tsx).
+        let guides = Submenu::new(app, "Guides", true)?;
+        let mut in_other_group = false;
+        for (slug, label, is_guide) in GUIDES {
+            if !*is_guide && !in_other_group {
+                guides.append(&PredefinedMenuItem::separator(app)?)?;
+                in_other_group = true;
+            }
+            let id = format!("{GUIDE_ID_PREFIX}{slug}");
+            guides.append(&MenuItem::with_id(app, id, *label, true, None::<&str>)?)?;
+        }
+
         let settings =
-            Submenu::with_items(app, "Settings", true, &[&appearance, &institution])?;
+            Submenu::with_items(app, "Settings", true, &[&institution, &appearance, &guides])?;
 
         // Keep the standard menus (Edit is what makes copy and paste work).
         let menu = Menu::default(app)?;
@@ -356,6 +384,18 @@ mod appearance {
                     let _ = window.eval(
                         r#"window.dispatchEvent(new CustomEvent("journalstack:choose-institution"));"#,
                     );
+                }
+                return;
+            }
+
+            if let Some(slug) = event.id().as_ref().strip_prefix(GUIDE_ID_PREFIX) {
+                // Only slugs from GUIDES reach the script. The host check keeps
+                // the loading screen in place until the web app is up.
+                let known = GUIDES.iter().find(|(known, ..)| *known == slug);
+                if let (Some((slug, ..)), Some(window)) = (known, app.get_webview_window("main")) {
+                    let _ = window.eval(format!(
+                        r#"if (location.hostname === "127.0.0.1") location.assign("/guides/{slug}");"#
+                    ));
                 }
                 return;
             }
@@ -637,6 +677,22 @@ mod tests {
         let default = format!(r#"defaultTheme: ThemeId = "{DEFAULT_THEME}";"#);
         assert!(web.contains(&default), "lib/themes.ts does not have {default}");
         assert!(THEMES.iter().any(|(id, ..)| *id == DEFAULT_THEME));
+    }
+
+    #[test]
+    fn guide_list_matches_the_web_app() {
+        let web = include_str!("../../../lib/guides.ts");
+        let mut rest = web;
+        // In the same order, each with its title and group.
+        for (slug, label, is_guide) in GUIDES {
+            let group = if *is_guide { "guide" } else { "other" };
+            let entry =
+                format!("slug: \"{slug}\",\n    title: \"{label}\",\n    group: \"{group}\"");
+            let at = rest.find(&entry);
+            assert!(at.is_some(), "lib/guides.ts is missing, or has out of order, {entry}");
+            rest = &rest[at.unwrap() + entry.len()..];
+        }
+        assert_eq!(web.matches("    slug: \"").count(), GUIDES.len());
     }
 
     #[test]
