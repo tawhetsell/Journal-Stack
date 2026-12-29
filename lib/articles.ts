@@ -2,7 +2,7 @@ import type { Prisma } from "@prisma/client";
 
 import { db } from "@/lib/db";
 
-export type FeedSort = "recent" | "viewed";
+export type FeedSort = "recent" | "unread";
 
 // Article View is one flat list, so it is capped overall. Journal View is
 // capped per journal instead, so a busy journal cannot crowd out a quiet one.
@@ -12,8 +12,13 @@ const PER_JOURNAL_LIMIT = 20;
 type SortableArticle = {
   publicationDate: Date | null;
   createdAt: Date;
-  _count: { accessAttempts: number };
+  viewedAt: Date | null;
 };
+
+// An article is read once its page or one of its links has been opened.
+export function isRead(article: { viewedAt: Date | null }) {
+  return article.viewedAt !== null;
+}
 
 function compareArticleDates(left: SortableArticle, right: SortableArticle) {
   const leftDate = left.publicationDate ?? left.createdAt;
@@ -24,29 +29,25 @@ function compareArticleDates(left: SortableArticle, right: SortableArticle) {
 
 function compareArticles(sortBy: FeedSort) {
   return (left: SortableArticle, right: SortableArticle) => {
-    if (sortBy === "viewed") {
-      const countDelta =
-        right._count.accessAttempts - left._count.accessAttempts;
-
-      if (countDelta !== 0) {
-        return countDelta;
-      }
+    if (sortBy === "unread" && isRead(left) !== isRead(right)) {
+      return isRead(left) ? 1 : -1;
     }
 
     return compareArticleDates(left, right);
   };
 }
 
-// The database picks which rows make the cut, so "Most Viewed" ranks every
-// cached article rather than only the newest ones.
+// The database picks which rows make the cut, so "Unread First" keeps every
+// unread article in the list before any read one. Unread rows have no
+// viewedAt, and nulls come first.
 function feedOrder(sortBy: FeedSort): Prisma.ArticleOrderByWithRelationInput[] {
   const byDate: Prisma.ArticleOrderByWithRelationInput[] = [
     { publicationDate: "desc" },
     { createdAt: "desc" },
   ];
 
-  return sortBy === "viewed"
-    ? [{ accessAttempts: { _count: "desc" } }, ...byDate]
+  return sortBy === "unread"
+    ? [{ viewedAt: { sort: "asc", nulls: "first" } }, ...byDate]
     : byDate;
 }
 
@@ -62,11 +63,6 @@ export async function getFeedArticles(sortBy: FeedSort = "recent") {
     include: {
       journal: true,
       savedArticle: true,
-      _count: {
-        select: {
-          accessAttempts: true,
-        },
-      },
     },
     orderBy: feedOrder(sortBy),
     take: ARTICLE_VIEW_LIMIT,
@@ -91,11 +87,6 @@ export async function getFeedJournalGroups(sortBy: FeedSort = "recent") {
       articles: {
         include: {
           savedArticle: true,
-          _count: {
-            select: {
-              accessAttempts: true,
-            },
-          },
         },
         orderBy: feedOrder(sortBy),
         take: PER_JOURNAL_LIMIT,

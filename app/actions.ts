@@ -210,6 +210,25 @@ export async function toggleSaveAction(formData: FormData) {
   revalidatePath(`/articles/${articleId}`);
 }
 
+// Called by the article page once it is on screen, not while it renders, so
+// that a prefetched page does not count as read.
+export async function markViewedAction(articleId: string) {
+  if (!articleId) {
+    return;
+  }
+
+  // Only the first read is kept; updateMany does nothing for a read article.
+  const { count } = await db.article.updateMany({
+    where: { id: articleId, viewedAt: null },
+    data: { viewedAt: new Date() },
+  });
+
+  if (count > 0) {
+    revalidatePath("/feed");
+    revalidatePath("/saved");
+  }
+}
+
 async function runRefresh(journalId?: string): Promise<RefreshSummary> {
   const { results } = await refreshFollowedJournals(journalId);
 
@@ -236,6 +255,13 @@ async function runRefresh(journalId?: string): Promise<RefreshSummary> {
         ? "No articles were returned by the source."
         : `Checked ${plural(results.length - failures.length, "journal")}: ${plural(created, "new article")}.`,
     );
+  }
+
+  // After a refresh of every journal, the line counts only the journals that
+  // were checked: one that failed is not worth a red line. When none could
+  // be checked, it says why. A journal refreshed on its own still says so.
+  if (!journalId && failures.length < results.length) {
+    return { failed: false, message: parts.join(" ") };
   }
 
   if (failures.length > 0) {

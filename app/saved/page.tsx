@@ -30,7 +30,7 @@ export default async function SavedPage() {
               Nothing saved yet
             </h2>
             <p className="mt-3">
-              Save directly from the feed or an article detail page when you want
+              Save directly from Articles or an article page when you want
               a lightweight reading queue.
             </p>
           </div>

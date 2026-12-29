@@ -35,7 +35,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
             href="/feed"
             className="rounded-full border border-line px-5 py-3 text-sm font-semibold text-foreground hover:-translate-y-0.5 hover:border-accent/40 hover:text-accent"
           >
-            Back to feed
+            Back to articles
           </Link>
         </div>
       </div>

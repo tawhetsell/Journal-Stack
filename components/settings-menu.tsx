@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-
 import { openInstitutionChooser, useInstitution } from "@/components/institution";
+import { useDropdown } from "@/components/use-dropdown";
 import { useTheme } from "@/components/use-theme";
 import { themes } from "@/lib/themes";
 
@@ -17,26 +16,7 @@ const groups = [
 export function SettingsMenu() {
   const theme = useTheme();
   const institution = useInstitution();
-  const details = useRef<HTMLDetailsElement>(null);
-
-  useEffect(() => {
-    function close() {
-      details.current?.removeAttribute("open");
-    }
-    function handlePointerDown(event: PointerEvent) {
-      if (!details.current?.contains(event.target as Node)) close();
-    }
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") close();
-    }
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, []);
+  const { details, close } = useDropdown();
 
   return (
     <details ref={details} className="relative">
@@ -83,7 +63,7 @@ export function SettingsMenu() {
                     aria-checked={selected}
                     onClick={() => {
                       window.journalStackSetTheme?.(option.id);
-                      details.current?.removeAttribute("open");
+                      close();
                     }}
                     className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-1.5 text-sm ${
                       selected
@@ -107,7 +87,7 @@ export function SettingsMenu() {
             type="button"
             role="menuitem"
             onClick={() => {
-              details.current?.removeAttribute("open");
+              close();
               openInstitutionChooser();
             }}
             className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-1.5 text-left text-sm text-foreground hover:bg-accent-soft"

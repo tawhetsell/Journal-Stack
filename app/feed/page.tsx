@@ -1,9 +1,8 @@
-import Link from "next/link";
-
 import { AppShell } from "@/components/app-shell";
 import { ArticleCard } from "@/components/article-card";
 import { LocalStats } from "@/components/local-stats";
 import { RefreshButton } from "@/components/refresh-button";
+import { SegmentedSwitch } from "@/components/segmented-switch";
 import {
   getFeedArticles,
   getFeedJournalGroups,
@@ -24,15 +23,16 @@ function getSingleQueryValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
+// Article View and Most Recent are the defaults, so they leave the address bare.
 function buildFeedHref(view: "journals" | "articles", sort: FeedSort) {
   const params = new URLSearchParams();
 
-  if (view === "articles") {
-    params.set("view", "articles");
+  if (view === "journals") {
+    params.set("view", "journals");
   }
 
-  if (sort === "viewed") {
-    params.set("sort", "viewed");
+  if (sort === "unread") {
+    params.set("sort", "unread");
   }
 
   const query = params.toString();
@@ -43,8 +43,9 @@ export default async function FeedPage({ searchParams }: FeedPageProps) {
   const query = await searchParams;
   const viewParam = getSingleQueryValue(query.view);
   const sortParam = getSingleQueryValue(query.sort);
-  const groupedView = viewParam !== "articles";
-  const sortBy: FeedSort = sortParam === "viewed" ? "viewed" : "recent";
+  const groupedView = viewParam === "journals";
+  const sortBy: FeedSort = sortParam === "unread" ? "unread" : "recent";
+  const view = groupedView ? "journals" : "articles";
   // Each view has its own query: Journal View takes the top articles per
   // journal, Article View the top articles overall.
   const journalGroups = groupedView ? await getFeedJournalGroups(sortBy) : [];
@@ -55,29 +56,44 @@ export default async function FeedPage({ searchParams }: FeedPageProps) {
 
   return (
     <AppShell
-      title="Feed"
+      title="Articles"
       description={site.tagline}
       descriptionProminent
       headerAside={<LocalStats />}
     >
       <div className="space-y-4">
         <section className="card-surface rounded-[1.75rem] p-4 sm:p-5">
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href={buildFeedHref(groupedView ? "articles" : "journals", sortBy)}
-              className="rounded-full border border-line bg-surface-strong/70 px-5 py-3 text-sm font-semibold text-foreground hover:-translate-y-0.5 hover:border-accent/40 hover:text-accent"
-            >
-              {groupedView ? "Article View" : "Journal View"}
-            </Link>
-            <Link
-              href={buildFeedHref(
-                groupedView ? "journals" : "articles",
-                sortBy === "recent" ? "viewed" : "recent",
-              )}
-              className="rounded-full border border-line bg-surface-strong/70 px-5 py-3 text-sm font-semibold text-foreground hover:-translate-y-0.5 hover:border-accent/40 hover:text-accent"
-            >
-              {sortBy === "recent" ? "Most Viewed" : "Most Recent"}
-            </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <SegmentedSwitch
+              label="Layout"
+              options={[
+                {
+                  label: "Article View",
+                  href: buildFeedHref("articles", sortBy),
+                  selected: !groupedView,
+                },
+                {
+                  label: "Journal View",
+                  href: buildFeedHref("journals", sortBy),
+                  selected: groupedView,
+                },
+              ]}
+            />
+            <SegmentedSwitch
+              label="Sort by"
+              options={[
+                {
+                  label: "Most Recent",
+                  href: buildFeedHref(view, "recent"),
+                  selected: sortBy === "recent",
+                },
+                {
+                  label: "Unread First",
+                  href: buildFeedHref(view, "unread"),
+                  selected: sortBy === "unread",
+                },
+              ]}
+            />
             <RefreshButton
               label="Refresh followed journals"
               className="rounded-full bg-accent-fill px-5 py-3 text-sm font-semibold text-on-accent hover:-translate-y-0.5 hover:bg-accent-fill-strong"
@@ -103,7 +119,7 @@ export default async function FeedPage({ searchParams }: FeedPageProps) {
                     </div>
                     <div className="rounded-full border border-line bg-surface-strong/70 px-4 py-2 text-sm font-semibold text-foreground">
                       {group.articles.length < group.totalArticles
-                        ? `${sortBy === "viewed" ? "Top" : "Latest"} ${group.articles.length} of ${group.totalArticles}`
+                        ? `Latest ${group.articles.length} of ${group.totalArticles}`
                         : `${group.totalArticles} article${group.totalArticles === 1 ? "" : "s"}`}
                     </div>
                   </div>

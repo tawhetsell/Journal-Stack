@@ -6,9 +6,9 @@ It is built for a simple workflow: follow journals, scan new articles, save what
 
 ## Screenshots
 
-| Feed | Journals |
+| Articles | Journals |
 | --- | --- |
-| ![Journal Stack feed](./Screenshot1.png) | ![Journal Stack journals view](./Screenshot2.png) |
+| ![Journal Stack articles](./Screenshot1.png) | ![Journal Stack journals view](./Screenshot2.png) |
 
 ## What You Can Do
 
@@ -17,8 +17,8 @@ It is built for a simple workflow: follow journals, scan new articles, save what
   that auto-fills the publisher, homepage, and ISSNs
 - Edit or delete journals at any time
 - Refresh followed journals to pull in newly available articles
-- Browse your literature feed in either `Journal View` or `Article View`
-- Sort by `Most Recent` or `Most Viewed`
+- Browse new articles in either `Article View` or `Journal View`
+- Sort by `Most Recent` or `Unread First`; articles you have read are greyed
 - Open article details with title, authors, abstract, DOI, and journal metadata
 - Choose between `Open journal link` and `Open via Institution`
 - Set your own institution: pick your library from a short list or paste its
@@ -31,15 +31,15 @@ It is built for a simple workflow: follow journals, scan new articles, save what
 
 ## Main Views
 
-### Feed
+### Articles
 
-The feed is the main reading surface. It is designed for quickly scanning what is new across the journals you follow.
+Articles is the main reading surface. It is designed for quickly scanning what is new across the journals you follow.
 
 You can:
 
-- group articles by journal
-- switch to a flat chronological list (`Article View`)
-- sort by recency or by tracked opens
+- see one list from all your journals (`Article View`, the default) or group articles by journal (`Journal View`)
+- sort by recency (`Most Recent`) or put the ones you have not read first (`Unread First`). An article counts as read once you open its page or one of its links
+- save an article from the button at its top right
 - jump directly from discovery to the article page or access link
 
 ### Journals
@@ -50,13 +50,15 @@ You can:
 
 - add a journal by title plus either an RSS feed URL or a Crossref ISSN
 - use `Look up journal details` to auto-fill publisher, homepage, and ISSNs
-- edit or delete an existing journal
-- follow or unfollow a journal
-- refresh a journal source on demand
+- edit or delete an existing journal, follow or unfollow it, or refresh its source on demand, all from its `More` button
 
 ### Saved
 
 The saved view acts as a lightweight reading queue for articles you want to return to later.
+
+### Guides
+
+The ☰ button in the header opens short guides (getting started, adding journals, reading and sorting, saving, opening full text) and the About, Privacy and Acknowledgements pages.
 
 ### Settings
 

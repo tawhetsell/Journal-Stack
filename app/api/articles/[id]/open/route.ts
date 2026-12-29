@@ -66,6 +66,12 @@ export async function GET(
 
   const tracking = getRouteSelection(target ?? "institution");
 
+  // Opening a link counts as reading the article, as opening its page does
+  await db.article.updateMany({
+    where: { id: article.id, viewedAt: null },
+    data: { viewedAt: new Date() },
+  });
+
   await db.accessAttempt.create({
     data: {
       articleId: article.id,

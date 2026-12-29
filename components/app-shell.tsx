@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
+import { GuideMenu } from "@/components/guide-menu";
 import { InstitutionProvider } from "@/components/institution";
 import { SettingsMenu } from "@/components/settings-menu";
 import { SiteNav } from "@/components/site-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { guides } from "@/lib/guides";
 import { getInstitutionSetting } from "@/lib/settings";
 import { site } from "@/lib/site";
 
@@ -30,7 +32,6 @@ export async function AppShell({
   descriptionProminent = false,
 }: AppShellProps) {
   const hasSidebar = Boolean(aside);
-  const showBrandMark = Boolean(headerAside) && titleTone !== "page";
   const institution = await getInstitutionSetting();
   // The macOS desktop app sets this and offers Settings in its menu bar.
   const hasNativeSettings = process.env.JOURNAL_STACK_NATIVE_SETTINGS === "1";
@@ -53,9 +54,6 @@ export async function AppShell({
                 <div className="absolute left-10 top-14 h-px w-10 bg-line/70" />
                 <div className="absolute -right-10 top-0 h-36 w-36 rounded-full bg-accent-soft blur-3xl" />
               </div>
-              {showBrandMark ? (
-                <BrandMark className="absolute left-1/2 top-[4.8rem] hidden -translate-x-1/2 lg:flex" />
-              ) : null}
               <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
                 <div className="max-w-4xl space-y-4 lg:min-w-0">
                   <div className="space-y-3">
@@ -63,15 +61,21 @@ export async function AppShell({
                       <span className="inline-block h-2 w-2 rounded-full bg-accent" />
                       <span>Personal edition</span>
                     </div>
-                    <p className="display-title text-5xl font-semibold leading-none text-foreground sm:text-6xl lg:text-7xl">
-                      {site.name}
-                    </p>
+                    {/* The app's icon to the right of the name, in the theme's colours */}
+                    <div className="flex items-center gap-4 sm:gap-5">
+                      <p className="display-title text-5xl font-semibold leading-none text-foreground sm:text-6xl lg:text-7xl">
+                        {site.name}
+                      </p>
+                      <BrandMark />
+                    </div>
                     {titleTone === "page" ? (
                       <>
                         <h1 className="display-title text-3xl leading-tight text-foreground sm:text-4xl lg:text-5xl">
                           {title}
                         </h1>
-                        <p className={descriptionClassName}>{description}</p>
+                        {description ? (
+                          <p className={descriptionClassName}>{description}</p>
+                        ) : null}
                       </>
                     ) : (
                       <>
@@ -84,17 +88,39 @@ export async function AppShell({
                 <div className="flex shrink-0 flex-col gap-4 lg:w-full lg:max-w-sm lg:justify-self-end lg:items-stretch">
                   <div className="flex flex-wrap items-start justify-end gap-3">
                     {headerAside ? (
-                      <div className="min-w-[220px] flex-1">{headerAside}</div>
+                      <div className="min-w-[200px] flex-1">{headerAside}</div>
                     ) : null}
-                    <ThemeToggle />
-                    {hasNativeSettings ? null : <SettingsMenu />}
+                    {/* The round buttons stay together on one row */}
+                    <div className="flex shrink-0 gap-3">
+                      <GuideMenu
+                        pages={guides.map(({ slug, title, group }) => ({
+                          slug,
+                          title,
+                          group,
+                        }))}
+                      />
+                      <ThemeToggle />
+                      {hasNativeSettings ? null : <SettingsMenu />}
+                    </div>
                   </div>
                   {actions ? (
                     <div className="flex flex-wrap justify-end gap-3">{actions}</div>
                   ) : null}
                 </div>
               </div>
-              <div className="masthead-divider mt-6 pt-5">
+              {/* The credit line, inside the banner as in the iPhone app */}
+              <p className="mt-4 text-xs text-muted">
+                By Travis A. Whetsell ·{" "}
+                <a
+                  href="https://github.com/tawhetsell/Journal-Stack"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-accent"
+                >
+                  github.com/tawhetsell/Journal-Stack
+                </a>
+              </p>
+              <div className="masthead-divider mt-5 pt-5">
                 <SiteNav />
               </div>
             </div>
@@ -109,19 +135,6 @@ export async function AppShell({
             <main className="min-w-0">{children}</main>
           )}
 
-          <footer className="pb-2 text-center text-xs tracking-[0.18em] text-muted uppercase">
-            <p>
-              By Travis A. Whetsell ·{" "}
-              <a
-                href="https://github.com/tawhetsell/Journal-Stack"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-accent"
-              >
-                github.com/tawhetsell/Journal-Stack
-              </a>
-            </p>
-          </footer>
         </div>
       </div>
     </InstitutionProvider>

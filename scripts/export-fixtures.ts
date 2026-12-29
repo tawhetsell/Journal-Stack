@@ -877,6 +877,8 @@ await db.article.createMany({
     title: `Article ${article.sourceId}`,
     publicationDate: article.publicationDate ? new Date(article.publicationDate) : null,
     createdAt: new Date(article.createdAt),
+    // Opening a link marks an article read, as the open route does
+    viewedAt: article.opens > 0 ? new Date(article.createdAt) : null,
   })),
 });
 await db.accessAttempt.createMany({
@@ -900,7 +902,7 @@ await db.savedArticle.createMany({
 
 const lists: Record<string, unknown> = {};
 
-for (const sort of ["recent", "viewed"] as const) {
+for (const sort of ["recent", "unread"] as const) {
   lists[sort] = {
     articleView: (await getFeedArticles(sort)).map((article) => article.sourceId),
     journalView: (await getFeedJournalGroups(sort)).map((group) => ({

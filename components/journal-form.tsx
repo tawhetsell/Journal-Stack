@@ -268,7 +268,7 @@ export function JournalForm({ journal }: { journal?: JournalFormValues }) {
           onChange={(e) => setFollow(e.target.checked)}
           className="accent-[var(--accent)]"
         />
-        Follow this journal (show its articles in the feed)
+        Follow this journal (show its articles in Articles)
       </label>
 
       {submitError ? (

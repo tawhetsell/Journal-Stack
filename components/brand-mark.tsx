@@ -2,18 +2,21 @@ type BrandMarkProps = {
   className?: string;
 };
 
+// The app's icon as a tile in the theme on show, beside the name in the
+// banner: the stacked sheets in the accent colour on a tint of it, as in the
+// iPhone app. Sized with the name, which grows on wider screens.
 export function BrandMark({ className = "" }: BrandMarkProps) {
   return (
     <div
-      className={`pointer-events-none flex items-center justify-center ${className}`.trim()}
+      className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-[22.5%] bg-accent-soft text-accent sm:h-[4.25rem] sm:w-[4.25rem] lg:h-20 lg:w-20 ${className}`.trim()}
       aria-hidden="true"
     >
       <svg
-        viewBox="0 0 120 116"
-        className="h-[88px] w-[92px] text-foreground/24"
+        viewBox="0 0 120 124"
+        className="h-[72%] w-[72%]"
         fill="none"
         stroke="currentColor"
-        strokeWidth="3.1"
+        strokeWidth="6"
         strokeLinecap="round"
         strokeLinejoin="round"
       >

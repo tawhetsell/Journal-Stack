@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { AppShell } from "@/components/app-shell";
 import { InstitutionLink } from "@/components/institution";
+import { MarkViewed } from "@/components/mark-viewed";
 import { OpenAccessIndicator } from "@/components/open-access-indicator";
 import { SaveButton } from "@/components/save-button";
 import { getArticleById } from "@/lib/articles";
@@ -84,10 +85,21 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         </div>
       }
     >
+      <MarkViewed articleId={article.id} />
       <div className="space-y-6">
         <section className="card-surface rounded-[1.75rem] p-6 sm:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-            <div className="max-w-3xl space-y-4">
+            <div className="max-w-3xl flex-1 space-y-4">
+              {/* The journal and date, with Save at the top right, as on the cards */}
+              <div className="flex items-start justify-between gap-3">
+                <p className="pt-1 text-sm text-muted">
+                  {article.journal.title} · {formatDate(article.publicationDate)}
+                </p>
+                <SaveButton
+                  articleId={article.id}
+                  saved={Boolean(article.savedArticle)}
+                />
+              </div>
               <p className="text-sm leading-7 text-muted">{joinAuthors(authors)}</p>
               <div className="flex flex-wrap gap-3">
                 {routes.publisherUrl ? (
@@ -101,11 +113,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 <InstitutionLink
                   href={`/api/articles/${article.id}/open?target=institution`}
                   className="rounded-full border border-line bg-surface-strong/70 px-5 py-3 text-sm font-semibold text-foreground hover:-translate-y-0.5 hover:border-accent/40 hover:text-accent"
-                />
-                <SaveButton
-                  articleId={article.id}
-                  saved={Boolean(article.savedArticle)}
-                  size="md"
                 />
               </div>
             </div>
@@ -136,7 +143,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           href="/feed"
           className="inline-flex rounded-full border border-line px-4 py-2 text-sm font-semibold text-foreground hover:-translate-y-0.5 hover:border-accent/40 hover:text-accent"
         >
-          Back to feed
+          Back to articles
         </Link>
       </div>
     </AppShell>

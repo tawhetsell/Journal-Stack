@@ -4,7 +4,7 @@ export const site = {
   description:
     "Local-first journal monitoring with direct and institution-routed article access.",
   nav: [
-    { href: "/feed", label: "Feed" },
+    { href: "/feed", label: "Articles" },
     { href: "/journals", label: "Journals" },
     { href: "/saved", label: "Saved" },
   ],

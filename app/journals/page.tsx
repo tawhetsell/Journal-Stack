@@ -1,11 +1,9 @@
 import Link from "next/link";
 
-import { toggleFollowAction } from "@/app/actions";
 import { AppShell } from "@/components/app-shell";
-import { DeleteJournalButton } from "@/components/delete-journal-button";
 import { JournalForm, type JournalFormValues } from "@/components/journal-form";
+import { JournalMoreMenu } from "@/components/journal-more-menu";
 import { LocalStats } from "@/components/local-stats";
-import { RefreshButton } from "@/components/refresh-button";
 import { getJournalDirectory } from "@/lib/journals";
 import { site } from "@/lib/site";
 
@@ -96,7 +94,7 @@ export default async function JournalsPage({
           {journals.map((journal) => (
             <article
               key={journal.id}
-              className="card-surface rounded-[1.5rem] p-5 sm:p-6"
+              className="card-surface relative rounded-[1.5rem] p-5 sm:p-6 has-[details[open]]:z-20"
             >
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="space-y-3">
@@ -126,32 +124,11 @@ export default async function JournalsPage({
                     ) : null}
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-3">
-                  <form action={toggleFollowAction}>
-                    <input type="hidden" name="journalId" value={journal.id} />
-                    <button
-                      type="submit"
-                      className="rounded-full bg-accent-fill px-4 py-2 text-sm font-semibold text-on-accent hover:-translate-y-0.5 hover:bg-accent-fill-strong"
-                    >
-                      {journal.follow ? "Unfollow" : "Follow"}
-                    </button>
-                  </form>
-                  <RefreshButton
-                    journalId={journal.id}
-                    label="Refresh source"
-                    className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-foreground hover:-translate-y-0.5 hover:border-accent/40 hover:text-accent"
-                  />
-                  <Link
-                    href={`/journals?edit=${journal.id}`}
-                    className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-foreground hover:-translate-y-0.5 hover:border-accent/40 hover:text-accent"
-                  >
-                    Edit
-                  </Link>
-                  <DeleteJournalButton
-                    journalId={journal.id}
-                    title={journal.title}
-                  />
-                </div>
+                <JournalMoreMenu
+                  journalId={journal.id}
+                  title={journal.title}
+                  followed={Boolean(journal.follow)}
+                />
               </div>
             </article>
           ))}
