@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { createJournalAction, updateJournalAction } from "@/app/actions";
+import type { JournalMatch } from "@/lib/sources/title-search";
 
 export type JournalFormValues = {
   id?: string;
@@ -47,7 +48,110 @@ export function JournalForm({ journal }: { journal?: JournalFormValues }) {
   >("idle");
   const [lookupMessage, setLookupMessage] = useState("");
 
+  // Finding the journal by its title, when adding one.
+  const [matches, setMatches] = useState<JournalMatch[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchMessage, setSearchMessage] = useState("");
+  const [searchFailed, setSearchFailed] = useState(false);
+  // Only the newest search may answer; typing or picking outdates the others.
+  const searchCount = useRef(0);
+  const typingPause = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(typingPause.current), []);
+
   const isRss = sourceType === "rss";
+
+  function reportSearch(message: string, failed: boolean) {
+    setSearchMessage(message);
+    setSearchFailed(failed);
+  }
+
+  // Only a search the reader asked for says when it finds nothing.
+  async function search(wanted: string, widely: boolean) {
+    clearTimeout(typingPause.current);
+    const count = ++searchCount.current;
+    if (widely) {
+      setIsSearching(true);
+      reportSearch("", false);
+    }
+
+    let found: JournalMatch[] = [];
+    let problem = "";
+    try {
+      const params = new URLSearchParams({ type: "title", title: wanted });
+      if (widely) params.set("wide", "1");
+      const res = await fetch(`/api/journal-lookup?${params}`);
+      const data = await res.json();
+      if (res.ok) {
+        found = data.matches;
+        if (found.length === 0) {
+          problem =
+            "No journal found with that title. Check the spelling, or fill in the form yourself.";
+        }
+      } else {
+        problem = data.error ?? "The search did not work.";
+      }
+    } catch {
+      problem = "The search did not work. Try again, or fill in the form yourself.";
+    }
+
+    if (count !== searchCount.current) return;
+    setMatches(found);
+    setIsSearching(false);
+    if (widely) reportSearch(problem, true);
+  }
+
+  function handleTitle(value: string) {
+    setTitle(value);
+    if (isEdit) return;
+    clearTimeout(typingPause.current);
+    searchCount.current += 1;
+    setMatches([]);
+    setIsSearching(false);
+    reportSearch("", false);
+    if (value.trim().length >= 3) {
+      typingPause.current = setTimeout(() => void search(value, false), 400);
+    }
+  }
+
+  // Fills the form in from the journal picked, to be followed through Crossref.
+  async function pick(match: JournalMatch) {
+    const count = ++searchCount.current;
+    setIsSearching(true);
+    reportSearch("", false);
+
+    try {
+      const params = new URLSearchParams({ type: "picked", issn: match.issn });
+      const res = await fetch(`/api/journal-lookup?${params}`);
+      const data = await res.json();
+      if (count !== searchCount.current) return;
+
+      if (res.ok) {
+        const print = data.issnPrint ?? "";
+        setTitle(match.title);
+        setMatches([]);
+        setSourceType("crossref");
+        setSourceUrl("");
+        setPublisher(data.publisher ?? match.publisher ?? "");
+        setHomepageUrl("");
+        setIssnPrint(print);
+        setIssnElectronic(data.issnElectronic ?? (print ? "" : match.issn));
+        setShowMore(true);
+        setLookupStatus("idle");
+        setLookupMessage("");
+        reportSearch("Filled in below. Click Add journal to save it.", false);
+      } else {
+        reportSearch(data.error ?? "The search did not work.", true);
+      }
+    } catch {
+      if (count !== searchCount.current) return;
+      reportSearch(
+        "The search did not work. Try again, or fill in the form yourself.",
+        true,
+      );
+    }
+    setIsSearching(false);
+  }
 
   async function handleLookup() {
     setLookupStatus("loading");
@@ -114,6 +218,8 @@ export function JournalForm({ journal }: { journal?: JournalFormValues }) {
       setShowMore(false);
       setLookupStatus("idle");
       setLookupMessage("");
+      setMatches([]);
+      reportSearch("", false);
     });
   }
 
@@ -137,12 +243,66 @@ export function JournalForm({ journal }: { journal?: JournalFormValues }) {
         <input
           name="title"
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => handleTitle(e.target.value)}
+          onKeyDown={(e) => {
+            // With only a title there is nothing to save yet, so Enter searches.
+            if (e.key !== "Enter" || isEdit) return;
+            if (sourceUrl || issnElectronic || issnPrint) return;
+            e.preventDefault();
+            void search(title, true);
+          }}
           placeholder="e.g. Public Administration Review"
+          autoComplete="off"
           className={inputClass}
           required
         />
       </label>
+
+      {isEdit ? null : (
+        <div className="grid gap-2">
+          {matches.length > 0 ? (
+            <ul
+              aria-label="Journals found"
+              className="grid gap-1 rounded-2xl border border-line bg-surface-strong/70 p-2"
+            >
+              {matches.map((match) => (
+                <li key={match.issn}>
+                  <button
+                    type="button"
+                    onClick={() => pick(match)}
+                    disabled={isSearching}
+                    className="grid w-full gap-0.5 rounded-xl px-3 py-2 text-left hover:bg-accent-soft disabled:opacity-50"
+                  >
+                    <span className="text-sm font-semibold text-foreground">
+                      {match.title}
+                    </span>
+                    <span className="text-xs text-muted">
+                      {[match.publisher, `ISSN ${match.issn}`]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : searchMessage && !searchFailed ? null : (
+            <button
+              type="button"
+              onClick={() => search(title, true)}
+              disabled={isSearching || title.trim().length < 3}
+              className="justify-self-start rounded-full border border-line bg-surface-strong/70 px-4 py-2 text-sm font-semibold text-foreground hover:border-accent/40 hover:text-accent disabled:opacity-50"
+            >
+              {isSearching ? "Searching…" : "Find this journal"}
+            </button>
+          )}
+          <p
+            role="status"
+            className={`text-sm ${searchFailed ? "text-danger" : "text-muted"} ${searchMessage ? "" : "hidden"}`}
+          >
+            {searchMessage}
+          </p>
+        </div>
+      )}
 
       {/* 2. Source type */}
       <label className="grid gap-1.5">

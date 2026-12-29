@@ -203,6 +203,7 @@ const GUIDES: &[(&str, &str, bool)] = &[
     ("getting-started", "Getting started", true),
     ("adding-journals", "Adding journals", true),
     ("reading-and-sorting", "Reading and sorting", true),
+    ("searching-older-articles", "Searching older articles", true),
     ("saving-articles", "Saving articles", true),
     ("opening-full-text", "Opening full text", true),
     ("about", "About", false),

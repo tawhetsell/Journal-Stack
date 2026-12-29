@@ -69,16 +69,19 @@ export default async function JournalsPage({
                 </div>
               ) : (
                 <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm leading-7 text-muted">
-                  <li>Enter the journal title.</li>
                   <li>
-                    Pick how to pull articles: an <strong>RSS feed URL</strong>,
-                    or <strong>Crossref</strong> using the journal&apos;s ISSN.
+                    Type the journal&apos;s title and pick it from the list. The
+                    rest is filled in for you.
                   </li>
                   <li>
-                    Use <strong>Look up journal details</strong> to auto-fill
-                    publisher, homepage, and ISSNs.
+                    Not listed? Use <strong>Find this journal</strong>, or enter
+                    an <strong>RSS feed URL</strong> or the journal&apos;s ISSN
+                    yourself.
                   </li>
-                  <li>Save, then refresh the journal to pull its articles.</li>
+                  <li>
+                    Click <strong>Add journal</strong>, then refresh the journal
+                    to pull its articles.
+                  </li>
                 </ol>
               )}
             </div>

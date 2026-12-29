@@ -26,6 +26,13 @@ export const themeCounterpart: Record<ThemeId, ThemeId> = {
   "modus-vivendi-tinted": "modus-operandi-tinted",
 };
 
+// A light theme and the dark one that goes with it, as Settings lists them.
+export const themeFamilies: { name: string; light: ThemeId; dark: ThemeId }[] = [
+  { name: "Journal Stack", light: "light", dark: "dark" },
+  { name: "Flexoki", light: "flexoki-light", dark: "flexoki-dark" },
+  { name: "Modus", light: "modus-operandi-tinted", dark: "modus-vivendi-tinted" },
+];
+
 export function themeMode(id: ThemeId) {
   return themes.find((theme) => theme.id === id)?.mode ?? "light";
 }

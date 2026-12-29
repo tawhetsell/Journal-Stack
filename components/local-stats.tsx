@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 export async function LocalStats() {
   const [followedCount, totalCount] = await Promise.all([
     db.followedJournal.count(),
-    db.article.count(),
+    db.article.count({ where: { fromSearch: false } }),
   ]);
 
   return (

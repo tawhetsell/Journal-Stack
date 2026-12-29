@@ -41,6 +41,7 @@ export async function upsertArticle(
     openAccessUrl: safeHttpUrl(article.openAccessUrl),
     directPdfUrl: safeHttpUrl(article.directPdfUrl),
     sourcePayload: article.sourcePayload,
+    fromSearch: false,
   };
 
   if (!existing) {
@@ -65,7 +66,8 @@ export async function upsertArticle(
     },
   });
 
-  return "updated";
+  // Until now it was only a search result, so to the lists it is new.
+  return existing.fromSearch ? "created" : "updated";
 }
 
 export type JournalRefreshResult = {

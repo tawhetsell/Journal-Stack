@@ -206,6 +206,7 @@ export async function toggleSaveAction(formData: FormData) {
   }
 
   revalidatePath("/feed");
+  revalidatePath("/search");
   revalidatePath("/saved");
   revalidatePath(`/articles/${articleId}`);
 }
@@ -225,6 +226,7 @@ export async function markViewedAction(articleId: string) {
 
   if (count > 0) {
     revalidatePath("/feed");
+    revalidatePath("/search");
     revalidatePath("/saved");
   }
 }

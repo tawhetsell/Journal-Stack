@@ -66,9 +66,28 @@ function SavedIcon(props: IconProps) {
   );
 }
 
+function SearchIcon(props: IconProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <circle cx="10.75" cy="10.75" r="6" />
+      <path d="m15.25 15.25 4.5 4.5" />
+    </svg>
+  );
+}
+
 const iconByHref = {
   "/feed": FeedIcon,
   "/journals": JournalsIcon,
+  "/search": SearchIcon,
   "/saved": SavedIcon,
 } as const;
 
@@ -80,6 +99,10 @@ function getActiveHref(pathname: string) {
 
   if (pathname.startsWith("/journals")) {
     return "/journals";
+  }
+
+  if (pathname.startsWith("/search")) {
+    return "/search";
   }
 
   if (pathname.startsWith("/saved")) {

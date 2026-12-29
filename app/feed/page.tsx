@@ -3,7 +3,11 @@ import { ArticleCard } from "@/components/article-card";
 import { LocalStats } from "@/components/local-stats";
 import { RefreshButton } from "@/components/refresh-button";
 import { SegmentedSwitch } from "@/components/segmented-switch";
+import { ShowMore } from "@/components/show-more";
 import {
+  ARTICLE_VIEW_LIMIT,
+  PER_JOURNAL_LIMIT,
+  countFeedArticles,
   getFeedArticles,
   getFeedJournalGroups,
   type FeedSort,
@@ -16,6 +20,7 @@ type FeedPageProps = {
   searchParams: Promise<{
     view?: string | string[];
     sort?: string | string[];
+    show?: string | string[];
   }>;
 };
 
@@ -23,8 +28,12 @@ function getSingleQueryValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-// Article View and Most Recent are the defaults, so they leave the address bare.
-function buildFeedHref(view: "journals" | "articles", sort: FeedSort) {
+// Articles and Recent are the defaults, so they leave the address bare.
+function buildFeedHref(
+  view: "journals" | "articles",
+  sort: FeedSort,
+  show?: number,
+) {
   const params = new URLSearchParams();
 
   if (view === "journals") {
@@ -33,6 +42,10 @@ function buildFeedHref(view: "journals" | "articles", sort: FeedSort) {
 
   if (sort === "unread") {
     params.set("sort", "unread");
+  }
+
+  if (show) {
+    params.set("show", String(show));
   }
 
   const query = params.toString();
@@ -48,8 +61,20 @@ export default async function FeedPage({ searchParams }: FeedPageProps) {
   const view = groupedView ? "journals" : "articles";
   // Each view has its own query: Journal View takes the top articles per
   // journal, Article View the top articles overall.
-  const journalGroups = groupedView ? await getFeedJournalGroups(sortBy) : [];
-  const articles = groupedView ? [] : await getFeedArticles(sortBy);
+  const step = groupedView ? PER_JOURNAL_LIMIT : ARTICLE_VIEW_LIMIT;
+  const show = Math.max(
+    Number.parseInt(getSingleQueryValue(query.show) ?? "", 10) || step,
+    step,
+  );
+  const journalGroups = groupedView
+    ? await getFeedJournalGroups(sortBy, show)
+    : [];
+  const [articles, totalArticles] = groupedView
+    ? [[], 0]
+    : await Promise.all([getFeedArticles(sortBy, show), countFeedArticles()]);
+  const showMore = (
+    <ShowMore href={buildFeedHref(view, sortBy, show + step)} />
+  );
   const hasArticles = groupedView
     ? journalGroups.length > 0
     : articles.length > 0;
@@ -68,12 +93,12 @@ export default async function FeedPage({ searchParams }: FeedPageProps) {
               label="Layout"
               options={[
                 {
-                  label: "Article View",
+                  label: "Articles",
                   href: buildFeedHref("articles", sortBy),
                   selected: !groupedView,
                 },
                 {
-                  label: "Journal View",
+                  label: "Journals",
                   href: buildFeedHref("journals", sortBy),
                   selected: groupedView,
                 },
@@ -83,21 +108,24 @@ export default async function FeedPage({ searchParams }: FeedPageProps) {
               label="Sort by"
               options={[
                 {
-                  label: "Most Recent",
+                  label: "Recent",
                   href: buildFeedHref(view, "recent"),
                   selected: sortBy === "recent",
                 },
                 {
-                  label: "Unread First",
+                  label: "Unread",
                   href: buildFeedHref(view, "unread"),
                   selected: sortBy === "unread",
                 },
               ]}
             />
-            <RefreshButton
-              label="Refresh followed journals"
-              className="rounded-full bg-accent-fill px-5 py-3 text-sm font-semibold text-on-accent hover:-translate-y-0.5 hover:bg-accent-fill-strong"
-            />
+            {/* At the far end, with what it reports beside the switches */}
+            <div className="ml-auto [&>form]:flex-row-reverse">
+              <RefreshButton
+                label="Refresh followed journals"
+                className="rounded-full bg-accent-fill px-4 py-2 text-sm font-semibold text-on-accent hover:-translate-y-0.5 hover:bg-accent-fill-strong"
+              />
+            </div>
           </div>
         </section>
         {hasArticles ? (
@@ -128,13 +156,19 @@ export default async function FeedPage({ searchParams }: FeedPageProps) {
                   {group.articles.map((article) => (
                     <ArticleCard key={article.id} article={article} />
                   ))}
+                  {group.articles.length < group.totalArticles
+                    ? showMore
+                    : null}
                 </div>
               </details>
             ))
           ) : (
-            articles.map((article) => (
-              <ArticleCard key={article.id} article={article} />
-            ))
+            <>
+              {articles.map((article) => (
+                <ArticleCard key={article.id} article={article} />
+              ))}
+              {articles.length < totalArticles ? showMore : null}
+            </>
           )
         ) : (
           <div className="card-surface rounded-[1.75rem] p-8 prose-copy">

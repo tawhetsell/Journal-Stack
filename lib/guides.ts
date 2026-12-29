@@ -83,7 +83,7 @@ export const guides: Guide[] = [
         heading: "Appearance",
         items: [
           text(
-            "The sun or moon at the top switches between light and dark. There are six colour themes: under the gear button, or in the desktop app on a Mac, under Journal Stack > Settings in the menu bar.",
+            "The sun or moon at the top switches between light and dark. There are three sets of colours, each light and dark: under the gear button, or in the desktop app on a Mac, under Journal Stack > Settings in the menu bar.",
           ),
         ],
       },
@@ -97,7 +97,10 @@ export const guides: Guide[] = [
       {
         items: [
           text(
-            "Open Journals and fill in the form at the top. Type the journal's title, then choose where its articles come from.",
+            "Open Journals and start typing the journal's title in the form at the top, then pick it from the list. The rest is filled in for you; then click Add journal.",
+          ),
+          text(
+            "If it isn't listed, click Find this journal to search more widely. You can also fill in the form yourself, as below.",
           ),
         ],
       },
@@ -163,12 +166,12 @@ export const guides: Guide[] = [
         heading: "Layout",
         items: [
           fact(
-            "Article View",
-            "One list from all your journals, up to 80 articles.",
+            "Articles",
+            "One list from all your journals. Click Show more at the bottom for older ones.",
           ),
           fact(
-            "Journal View",
-            "One card for each journal. Click it to see up to 20 of its articles.",
+            "Journals",
+            "One card for each journal. Click it to see its articles.",
           ),
         ],
       },
@@ -176,10 +179,10 @@ export const guides: Guide[] = [
         heading: "Order",
         items: [
           fact(
-            "Most Recent",
+            "Recent",
             "Newest first. An article with no date is placed by when the app first found it.",
           ),
-          fact("Unread First", "The ones you haven't opened come first."),
+          fact("Unread", "The ones you haven't opened come first, then the rest."),
           text(
             "An article counts as read once you open its page or one of its links. Its title then turns grey.",
           ),
@@ -201,6 +204,50 @@ export const guides: Guide[] = [
     ],
   },
   {
+    slug: "searching-older-articles",
+    title: "Searching older articles",
+    group: "guide",
+    parts: [
+      {
+        items: [
+          text(
+            "Articles starts with what was new when you followed a journal. Search finds the older ones.",
+          ),
+          text(
+            "Type a topic, a title or an author, then click Search. It finds articles with all your words in the title, authors or year, newest first. Show more at the bottom gets the next 20. Click Clear when you are done.",
+          ),
+        ],
+      },
+      {
+        heading: "Which journals",
+        items: [
+          text(
+            "It searches all the journals you follow. To search just one, pick it from the menu beside the search box.",
+          ),
+          text(
+            "A journal needs an ISSN to be searched. One you added by its RSS feed can be given an ISSN: choose Edit from its More button in Journals.",
+          ),
+        ],
+      },
+      {
+        heading: "Keeping what you find",
+        items: [
+          text(
+            "Click Save to keep an article in Saved. The others are cleared after a day, and are not added to Articles.",
+          ),
+        ],
+      },
+      {
+        heading: "Good to know",
+        items: [
+          text(
+            "Search needs a connection. Many older articles have no abstract.",
+          ),
+        ],
+      },
+    ],
+  },
+  {
     slug: "saving-articles",
     title: "Saving articles",
     group: "guide",
@@ -213,6 +260,13 @@ export const guides: Guide[] = [
           text(
             "Click it again, where it now reads Saved, to take the article off the list.",
           ),
+        ],
+      },
+      {
+        heading: "Order",
+        items: [
+          fact("Recently Saved", "The article you saved last comes first."),
+          fact("Unread First", "The ones you haven't opened come first."),
         ],
       },
       {
@@ -331,11 +385,11 @@ export const guides: Guide[] = [
         items: [
           fact(
             "Crossref (api.crossref.org)",
-            "The ISSNs of your journals, to list their new articles and look up a journal's details.",
+            "The ISSNs of your journals, to list their new articles and look up a journal's details. When you use Search, the words you type.",
           ),
           fact(
             "OpenAlex (api.openalex.org)",
-            "The DOIs of articles, to learn which are open access and fill in missing abstracts.",
+            "The DOIs of articles, to learn which are open access and fill in missing abstracts. When you add a journal, the title you type, to find it.",
           ),
           fact("RSS feeds you add", "Each feed is fetched from the address you gave."),
           fact(

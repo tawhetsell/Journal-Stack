@@ -3,11 +3,13 @@ import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 
 export type FeedSort = "recent" | "unread";
+export type SavedSort = "recent" | "unread";
 
-// Article View is one flat list, so it is capped overall. Journal View is
-// capped per journal instead, so a busy journal cannot crowd out a quiet one.
-const ARTICLE_VIEW_LIMIT = 80;
-const PER_JOURNAL_LIMIT = 20;
+// How many a list shows at first, and how many more each time. Article View is
+// one flat list; Journal View counts per journal, so a busy journal cannot
+// crowd out a quiet one.
+export const ARTICLE_VIEW_LIMIT = 80;
+export const PER_JOURNAL_LIMIT = 20;
 
 type SortableArticle = {
   publicationDate: Date | null;
@@ -51,27 +53,36 @@ function feedOrder(sortBy: FeedSort): Prisma.ArticleOrderByWithRelationInput[] {
     : byDate;
 }
 
-export async function getFeedArticles(sortBy: FeedSort = "recent") {
+const inFeed = {
+  fromSearch: false,
+  journal: { follow: { isNot: null } },
+} satisfies Prisma.ArticleWhereInput;
+
+export function countFeedArticles() {
+  return db.article.count({ where: inFeed });
+}
+
+export async function getFeedArticles(
+  sortBy: FeedSort = "recent",
+  limit = ARTICLE_VIEW_LIMIT,
+) {
   const articles = await db.article.findMany({
-    where: {
-      journal: {
-        follow: {
-          isNot: null,
-        },
-      },
-    },
+    where: inFeed,
     include: {
       journal: true,
       savedArticle: true,
     },
     orderBy: feedOrder(sortBy),
-    take: ARTICLE_VIEW_LIMIT,
+    take: limit,
   });
 
   return articles.sort(compareArticles(sortBy));
 }
 
-export async function getFeedJournalGroups(sortBy: FeedSort = "recent") {
+export async function getFeedJournalGroups(
+  sortBy: FeedSort = "recent",
+  limit = PER_JOURNAL_LIMIT,
+) {
   const journals = await db.journal.findMany({
     where: {
       follow: {
@@ -81,15 +92,16 @@ export async function getFeedJournalGroups(sortBy: FeedSort = "recent") {
     include: {
       _count: {
         select: {
-          articles: true,
+          articles: { where: { fromSearch: false } },
         },
       },
       articles: {
+        where: { fromSearch: false },
         include: {
           savedArticle: true,
         },
         orderBy: feedOrder(sortBy),
-        take: PER_JOURNAL_LIMIT,
+        take: limit,
       },
     },
   });
@@ -109,8 +121,10 @@ export async function getFeedJournalGroups(sortBy: FeedSort = "recent") {
     .sort((left, right) => compare(left.articles[0], right.articles[0]));
 }
 
-export async function getSavedArticles() {
-  return db.savedArticle.findMany({
+// The most recently saved first, or the unread ones ahead of the read ones with
+// each group still in that order.
+export async function getSavedArticles(sortBy: SavedSort = "recent") {
+  const saved = await db.savedArticle.findMany({
     include: {
       article: {
         include: {
@@ -120,6 +134,13 @@ export async function getSavedArticles() {
     },
     orderBy: [{ openedAt: "desc" }, { savedAt: "desc" }],
   });
+
+  return sortBy === "unread"
+    ? [
+        ...saved.filter(({ article }) => !isRead(article)),
+        ...saved.filter(({ article }) => isRead(article)),
+      ]
+    : saved;
 }
 
 export async function getArticleById(id: string) {

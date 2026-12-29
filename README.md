@@ -13,12 +13,14 @@ It is built for a simple workflow: follow journals, scan new articles, save what
 ## What You Can Do
 
 - Follow journals and keep a personal list of sources you care about
-- Add journals by RSS feed URL or Crossref ISSN, with one-click metadata lookup
+- Find a journal by its title and add it in two clicks
+- Or add journals by RSS feed URL or Crossref ISSN, with one-click metadata lookup
   that auto-fills the publisher, homepage, and ISSNs
 - Edit or delete journals at any time
 - Refresh followed journals to pull in newly available articles
-- Browse new articles in either `Article View` or `Journal View`
-- Sort by `Most Recent` or `Unread First`; articles you have read are greyed
+- Browse new articles in one list (`Articles`) or grouped by journal (`Journals`)
+- Search everything your journals have published, however old, by topic, title or author
+- Sort by `Recent` or `Unread`; articles you have read are greyed
 - Open article details with title, authors, abstract, DOI, and journal metadata
 - Choose between `Open journal link` and `Open via Institution`
 - Set your own institution: pick your library from a short list or paste its
@@ -37,8 +39,8 @@ Articles is the main reading surface. It is designed for quickly scanning what i
 
 You can:
 
-- see one list from all your journals (`Article View`, the default) or group articles by journal (`Journal View`)
-- sort by recency (`Most Recent`) or put the ones you have not read first (`Unread First`). An article counts as read once you open its page or one of its links
+- see one list from all your journals (`Articles`, the default) or group articles by journal (`Journals`)
+- sort by recency (`Recent`) or put the ones you have not read first (`Unread`). An article counts as read once you open its page or one of its links
 - save an article from the button at its top right
 - jump directly from discovery to the article page or access link
 
@@ -48,13 +50,18 @@ The journals page is where you manage your source list.
 
 You can:
 
-- add a journal by title plus either an RSS feed URL or a Crossref ISSN
+- type a journal's title and pick it from the list, which fills in the rest
+- or add a journal by title plus either an RSS feed URL or a Crossref ISSN
 - use `Look up journal details` to auto-fill publisher, homepage, and ISSNs
 - edit or delete an existing journal, follow or unfollow it, or refresh its source on demand, all from its `More` button
 
+### Search
+
+Search finds older articles in the journals you follow, through Crossref. Type a topic, a title or an author, and narrow it to one journal if you like. Results you save go to Saved; the others are not added to Articles and are cleared after a day. A journal needs an ISSN to be searched.
+
 ### Saved
 
-The saved view acts as a lightweight reading queue for articles you want to return to later.
+The saved view acts as a lightweight reading queue for articles you want to return to later. Sort it by `Recently Saved` or `Unread First`.
 
 ### Guides
 

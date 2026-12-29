@@ -6,6 +6,7 @@ export const site = {
   nav: [
     { href: "/feed", label: "Articles" },
     { href: "/journals", label: "Journals" },
+    { href: "/search", label: "Search" },
     { href: "/saved", label: "Saved" },
   ],
 };

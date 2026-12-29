@@ -22,6 +22,8 @@ export type CrossrefWork = {
     name?: string;
   }>;
   URL?: string;
+  // The ISSNs of the journal it is in.
+  ISSN?: string[];
   link?: Array<{
     URL?: string;
     "content-type"?: string;
@@ -56,7 +58,7 @@ const ABSTRACT_HEADING = /<(?:jats:)?title>\s*abstract\s*<\/(?:jats:)?title>/i;
 const NON_ARTICLE_TITLE =
   /^(?:issue information|front matter|back matter|front cover|back cover|cover image|cover picture|editorial board|masthead|table of contents|contents)$/i;
 
-type CrossrefPayload = {
+export type CrossrefPayload = {
   message?: {
     items?: CrossrefWork[];
   };

@@ -7,7 +7,7 @@ export async function getJournalDirectory() {
       follow: true,
       _count: {
         select: {
-          articles: true,
+          articles: { where: { fromSearch: false } },
         },
       },
     },

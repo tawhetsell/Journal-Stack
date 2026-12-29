@@ -5,12 +5,7 @@ import Link from "next/link";
 import { openInstitutionChooser, useInstitution } from "@/components/institution";
 import { useDropdown } from "@/components/use-dropdown";
 import { useTheme } from "@/components/use-theme";
-import { themes } from "@/lib/themes";
-
-const groups = [
-  { heading: "Light", mode: "light" },
-  { heading: "Dark", mode: "dark" },
-] as const;
+import { themeFamilies } from "@/lib/themes";
 
 type SettingsMenuProps = {
   pages: { slug: string; title: string; group: "guide" | "other" }[];
@@ -81,36 +76,36 @@ export function SettingsMenu({ pages }: SettingsMenuProps) {
           <p className="px-3 pb-1 pt-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted">
             Appearance
           </p>
-          {groups.map((group, index) => (
+          {themeFamilies.map((family) => (
             <div
-              key={group.mode}
-              className={index > 0 ? "mt-1 border-t border-line pt-1" : ""}
+              key={family.name}
+              role="group"
+              aria-label={family.name}
+              className="flex items-center justify-between gap-3 px-3 py-1.5 text-sm text-foreground"
             >
-              {themes
-                .filter((option) => option.mode === group.mode)
-                .map((option) => {
-                  const selected = option.id === theme;
+              <span>{family.name}</span>
+              {/* Only the family in use has a half lit */}
+              <span className="flex rounded-full border border-line bg-surface/50 p-0.5">
+                {(["light", "dark"] as const).map((mode) => {
+                  const selected = family[mode] === theme;
                   return (
                     <button
-                      key={option.id}
+                      key={mode}
                       type="button"
                       role="menuitemradio"
                       aria-checked={selected}
-                      onClick={() => {
-                        window.journalStackSetTheme?.(option.id);
-                        close();
-                      }}
-                      className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-1.5 text-sm ${
+                      onClick={() => window.journalStackSetTheme?.(family[mode])}
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
                         selected
-                          ? "bg-accent-soft font-semibold text-accent"
-                          : "text-foreground hover:bg-accent-soft"
+                          ? "bg-accent-fill text-on-accent"
+                          : "text-muted hover:text-accent"
                       }`}
                     >
-                      <span>{option.label}</span>
-                      {selected ? <span aria-hidden="true">✓</span> : null}
+                      {mode === "light" ? "Light" : "Dark"}
                     </button>
                   );
                 })}
+              </span>
             </div>
           ))}
         </div>
