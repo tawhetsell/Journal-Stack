@@ -4,7 +4,9 @@ Journal Stack is a local-first app for keeping up with the journals you care abo
 
 It is built for a simple workflow: follow journals, scan new articles, save what matters, and open either the publisher page or your institution-routed access link from one place.
 
-**On iPhone:** Journal Stack is also an iPhone app, sold on the App Store as a one-time purchase.
+**On iPhone:** [Get Journal Stack on the App Store](https://apps.apple.com/us/app/journal-stack/id6853373823)
+(one purchase, no subscription) ·
+[About the app](https://tawhetsell.github.io/Journal-Stack/) ·
 [Support](https://tawhetsell.github.io/Journal-Stack/support.html) ·
 [Privacy](https://tawhetsell.github.io/Journal-Stack/privacy.html)
 
